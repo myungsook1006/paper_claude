@@ -1,0 +1,12 @@
+# OpenDART 인증키 등 비밀 정보 (절대 커밋 금지)
+.env
+*.key
+secrets*
+
+# 파이썬·임시 파일
+__pycache__/
+*.pyc
+.venv/
+tmp/
+data/raw_xml/
+.DS_Store
