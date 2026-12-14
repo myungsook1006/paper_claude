@@ -6,6 +6,7 @@
 3. 의무보유확약 신청내역 → `lockup_commitment`
 4. 공모 후 지분율 변동현황(락업 개월수·락업주식수·락업기간 포함) → `ownership_change`
    - 주주별 보호예수 상세 → `lockup_detail`
+   - 최대주주 본인 / 특수관계인 / VC 등 세부구분별 지분·락업물량 → `ownership_lockup_detail`
 5. 희망공모가액 산출내역 → `offering_price_calc`, `per_valuation`
 6. 기관투자자 의무보유확약기간별 배정현황 (**증권발행실적보고서**) → `ipo_allocation_by_lockup`
 7. 출처(접수번호·URL) → `source`
