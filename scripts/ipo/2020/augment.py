@@ -24,6 +24,7 @@ def attach38(ipo):
           'sub_comp_text':d['sub_comp'],'sub_comp':num(d['sub_comp']),
           'inst_comp_38':num(d['inst_comp']),'part_cnt':num(d['part_cnt']),'apply_shares':num(d['apply_shares']),
           'simple_comp':num(d['simple_comp']),'lockup_pct_38':pct(d['lockup_pct']),'lock_detail_38':d['lock_detail']})
+        from alloc38 import alloc38; r.update(alloc38(d['no']))
         if not r.get('listing_date') and d.get('listing'): r['listing_date']=d['listing'].replace('.','-'); r['listing_date_src']='38커뮤니케이션'
         if r.get('inst_competition') is None and r.get('inst_comp_38'): r['inst_competition']=r['inst_comp_38']
         if r.get('offer_price') is None: r['offer_price']=num(d['offer'])
