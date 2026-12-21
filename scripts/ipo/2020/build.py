@@ -170,6 +170,14 @@ sheet('기업목록',KH,[tuple(x.get(c) for c in cols) for x in ipo])
 names={'수요예측 참여내역':'수요예측 참여내역','수요예측 신청가격 분포':'신청가격 분포','의무보유확약 신청내역':'의무보유확약 신청','기관 의무보유확약기간별 배정현황(증권발행실적보고서)':'기관 확약기간별 배정','희망공모가액 산출내역':'희망공모가액 산출','희망공모가액 제시(구분·내용)':'희망공모가액 제시','공모 후 지분율 변동현황':'지분율 변동현황(원문명)'}
 LH=['corp_code','기업명','항목','접수번호','행번호','행구분','열구분','값(원문)','값(숫자)']
 for it,tt in names.items(): sheet(tt,LH,[x for x in long if x[2]==it])
+from sheet38 import rows38,H as H38
+S38,R38=rows38()
+ws38=sheet('38커뮤니케이션 원문',H38,S38)
+for r in range(2,ws38.max_row+1): ws38.cell(r,16).hyperlink=ws38.cell(r,16).value
+cu.execute('CREATE TABLE site38_raw (기업명,종목코드,구분,시장,상장일,수요예측일,공모청약일,희망공모가,확정공모가,청약경쟁률,기관경쟁률,참여건수,신청주식수,단순경쟁률,의무보유확약,url)')
+cu.executemany('INSERT INTO site38_raw VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',S38)
+cu.execute('CREATE TABLE site38_demand_text (기업명,종목코드,수요예측결과_원문)'); cu.executemany('INSERT INTO site38_demand_text VALUES (?,?,?)',R38); db.commit()
+sheet('38 수요예측결과 원문(텍스트)',['기업명(38)','종목코드','수요예측결과 블록(기관경쟁률·확약 신청수량·참여건수·가격별 분포, 사이트 표 그대로 이어붙인 텍스트)'],R38)
 sheet('기관 확약기간별 배정+건수',['corp_code','기업명','확약기간','배정수량(발행실적보고서)','배정비중%(발행실적보고서)','확약 신청건수(투자설명서)','확약 신청수량(투자설명서)'],ALLOC)
 sheet('지분율·락업 요약',['corp_code','기업명']+SC[2:],summ)
 sheet('주주별 락업',['corp_code','기업명']+HC[2:],holders)
