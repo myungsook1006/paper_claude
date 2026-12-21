@@ -107,7 +107,7 @@ for x in ipo:
 out='/tmp/w/out/IPO_2020_통합'; os.makedirs('/tmp/w/out',exist_ok=True)
 if os.path.exists(out+'.sqlite'): os.remove(out+'.sqlite')
 db=sqlite3.connect(out+'.sqlite'); cu=db.cursor()
-cols=['corp_code','corp_name','stock_code','market','listing_date','listing_type','include_default','prospectus_rcept_no','result_rcept_no','offer_price','band_low','band_high','inst_competition','post_ipo_shares_text','lockup_parse_check','per_share_value','disc_low_band','disc_high_band','disc_offer','disc_src','s38_name','demand_start','demand_end','sub_start','sub_end','sub_comp','sub_comp_text','inst_comp_38','part_cnt','apply_shares','simple_comp','lockup_pct_38','lock_detail_38','listing_date_src','s38_note']
+cols=['corp_code','corp_name','stock_code','market','listing_date','listing_type','include_default','prospectus_rcept_no','result_rcept_no','offer_price','band_low','band_high','inst_competition','post_ipo_shares_text','lockup_parse_check','per_share_value','disc_low_band','disc_high_band','disc_offer','disc_src','s38_name','demand_start','demand_end','sub_start','sub_end','sub_comp','sub_comp_text','inst_comp_38','part_cnt','apply_shares','simple_comp','lockup_pct_38','lock_detail_38','total_offer_shares','new_shares','old_shares','inst_alloc_shares','inst_alloc_pct','esop_alloc_shares','esop_alloc_pct','retail_alloc_shares','retail_alloc_pct','alloc_text_38','listing_date_src','s38_note']
 cu.execute(f"CREATE TABLE ipo_list ({','.join(cols)})")
 cu.executemany(f"INSERT INTO ipo_list VALUES ({','.join('?'*len(cols))})",[tuple(x.get(c) for c in cols) for x in ipo])
 cu.execute("CREATE TABLE table_long (corp_code,corp_name,item,rcept_no,row_no INTEGER,row_label,col_label,value_text,value_num REAL)")
@@ -165,7 +165,7 @@ def sheet(title,hdr,rows):
     for c in ws[1]: c.font=Font(bold=True); c.fill=PatternFill('solid',fgColor='DDEBF7')
     for x in rows: ws.append(list(x))
     ws.freeze_panes='A2'; return ws
-KH=['corp_code','기업명(DART 현재)','종목코드','시장','상장일','상장유형','기본분석포함(1=예)','최종투자설명서_접수번호','증권발행실적보고서_접수번호','확정공모가(원)','희망공모가_하단','희망공모가_상단','기관경쟁률(:1)','상장예정주식수(본문)','락업표_검증','주당평가가액(원)','할인율_희망하단(%)','할인율_희망상단(%)','할인율_확정공모가(%)','할인율_출처','기업명(38, 상장 당시)','수요예측_시작','수요예측_종료','청약_시작','청약_종료','청약경쟁률(:1, 38)','청약경쟁률_원문(38)','기관경쟁률(38)','수요예측_참여건수(38)','수요예측_신청주식수(38)','단순경쟁률(:1, 38)','의무보유확약비율(%, 38)','확약 신청수량 내역(38)','상장일_출처','38 비고']
+KH=['corp_code','기업명(DART 현재)','종목코드','시장','상장일','상장유형','기본분석포함(1=예)','최종투자설명서_접수번호','증권발행실적보고서_접수번호','확정공모가(원)','희망공모가_하단','희망공모가_상단','기관경쟁률(:1)','상장예정주식수(본문)','락업표_검증','주당평가가액(원)','할인율_희망하단(%)','할인율_희망상단(%)','할인율_확정공모가(%)','할인율_출처','기업명(38, 상장 당시)','수요예측_시작','수요예측_종료','청약_시작','청약_종료','청약경쟁률(:1, 38)','청약경쟁률_원문(38)','기관경쟁률(38)','수요예측_참여건수(38)','수요예측_신청주식수(38)','단순경쟁률(:1, 38)','의무보유확약비율(%, 38)','확약 신청수량 내역(38)','총공모주식수(주, 38)','신주모집(주, 38)','구주매출(주, 38)','기관투자자등 배정(주, 38)','기관투자자등 배정(%, 38)','우리사주조합 배정(주, 38)','우리사주조합 배정(%, 38)','일반청약자 배정(주, 38)','일반청약자 배정(%, 38)','그룹별배정 원문(38)','상장일_출처','38 비고']
 sheet('기업목록',KH,[tuple(x.get(c) for c in cols) for x in ipo])
 names={'수요예측 참여내역':'수요예측 참여내역','수요예측 신청가격 분포':'신청가격 분포','의무보유확약 신청내역':'의무보유확약 신청','기관 의무보유확약기간별 배정현황(증권발행실적보고서)':'기관 확약기간별 배정','희망공모가액 산출내역':'희망공모가액 산출','희망공모가액 제시(구분·내용)':'희망공모가액 제시','공모 후 지분율 변동현황':'지분율 변동현황(원문명)'}
 LH=['corp_code','기업명','항목','접수번호','행번호','행구분','열구분','값(원문)','값(숫자)']
@@ -173,9 +173,9 @@ for it,tt in names.items(): sheet(tt,LH,[x for x in long if x[2]==it])
 from sheet38 import rows38,H as H38
 S38,R38=rows38()
 ws38=sheet('38커뮤니케이션 원문',H38,S38)
-for r in range(2,ws38.max_row+1): ws38.cell(r,16).hyperlink=ws38.cell(r,16).value
-cu.execute('CREATE TABLE site38_raw (기업명,종목코드,구분,시장,상장일,수요예측일,공모청약일,희망공모가,확정공모가,청약경쟁률,기관경쟁률,참여건수,신청주식수,단순경쟁률,의무보유확약,url)')
-cu.executemany('INSERT INTO site38_raw VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',S38)
+for r in range(2,ws38.max_row+1): ws38.cell(r,ws38.max_column).hyperlink=ws38.cell(r,ws38.max_column).value
+cu.execute('CREATE TABLE site38_raw (기업명,종목코드,구분,시장,상장일,수요예측일,공모청약일,희망공모가,확정공모가,청약경쟁률,기관경쟁률,참여건수,신청주식수,단순경쟁률,의무보유확약,총공모주식수,신주모집,구주매출,기관투자자등_배정주식수,기관투자자등_배정비율,우리사주조합_배정주식수,일반청약자_배정주식수,그룹별배정_원문,url)')
+cu.executemany('INSERT INTO site38_raw VALUES ('+','.join('?'*24)+')',S38)
 cu.execute('CREATE TABLE site38_demand_text (기업명,종목코드,수요예측결과_원문)'); cu.executemany('INSERT INTO site38_demand_text VALUES (?,?,?)',R38); db.commit()
 sheet('38 수요예측결과 원문(텍스트)',['기업명(38)','종목코드','수요예측결과 블록(기관경쟁률·확약 신청수량·참여건수·가격별 분포, 사이트 표 그대로 이어붙인 텍스트)'],R38)
 sheet('기관 확약기간별 배정+건수',['corp_code','기업명','확약기간','배정수량(발행실적보고서)','배정비중%(발행실적보고서)','확약 신청건수(투자설명서)','확약 신청수량(투자설명서)'],ALLOC)
@@ -198,7 +198,7 @@ for line in [
  ['지분율·락업','투자설명서의 "상장 후 유통가능/유통제한(매각제한) 물량" 표를 주주별로 읽어 세부구분(최대주주 본인/특수관계인/VC(벤처금융)/전문투자자 등)으로 합산. 표에 "벤처금융 및 전문투자자"처럼 묶여 있으면 별도 구분으로 남김. 최대주주 본인이 명시되지 않으면 최대주주 등 중 최다 보유자를 본인으로 추정(비고 표시).'],
  ['VC 기준','관계/구분에 "벤처금융"으로 적힌 주주만 VC. "전문투자자"는 VC가 아님(신테카바이오 때 정한 기준).'],
  ['기본분석포함','코넥스 → 코스닥 이전상장(공모 동반) 8개사는 0으로 표시해 두었지만 자료는 함께 추출함. 필터로 제외/포함 선택.'],
- ['38커뮤니케이션','기업목록 시트 오른쪽: 수요예측 기간, 청약 기간, 청약경쟁률, 기관경쟁률, 수요예측 참여건수·신청주식수·단순경쟁률, 의무보유확약 비율 (www.38.co.kr 기업 상세 페이지, 2026-12-21 수집). 종목코드로 맞췄고, 사명이 바뀐 회사는 "기업명(38, 상장 당시)"에 당시 이름.'],
+ ['38커뮤니케이션','기업목록 시트 오른쪽: 수요예측 기간, 청약 기간, 청약경쟁률, 기관경쟁률, 수요예측 참여건수·신청주식수·단순경쟁률, 의무보유확약 비율, 총공모주식수·신주/구주, 그룹별 배정(기관투자자등·우리사주·일반청약자 주식수와 %) (www.38.co.kr 기업 상세 페이지, 2026-12-21 수집). 종목코드로 맞췄고, 사명이 바뀐 회사는 "기업명(38, 상장 당시)"에 당시 이름.'],
  ['공모가 할인율','주당 평가가액 대비 할인율(%) = 1 − 공모가/주당평가가액. 희망밴드 하단·상단과 확정공모가 각각 계산. 평가가액이 투자설명서에서 확인되면 그 값으로 계산·검증, 못 찾으면 본문 "할인율 x%~y%" 문구 사용(출처 열에 표시).'],
  ['확약기간별 배정 건수','증권발행실적보고서의 확약기간별 배정현황 표에는 건수 열이 없음(전 기업 확인). 대신 투자설명서 "의무보유확약 신청내역"의 기간별 신청건수·신청수량을 같은 시트에 나란히 붙임.'],
  ['외국기업','미투젠·소마젠은 OpenDART 지분증권 신고서 목록에 나오지 않아 38커뮤니케이션 항목만 있음.'],
